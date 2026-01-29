@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>啵啵｜透明果冻史莱姆</title>
+  <style>
+    :root{
+      --bg1:#0b0f17;
+      --bg2:#0a1220;
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.06);
+      --stroke: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+      --muted2: rgba(255,255,255,.42);
+      --good: rgba(255,255,255,.85);
+      --danger: rgba(255,255,255,.35);
+      --shadow: 0 10px 40px rgba(0,0,0,.35);
+      --r: 22px;
+
+      /* jelly */
+      --jellyA: rgba(255,255,255,.35);
+      --jellyB: rgba(190, 235, 255,.28);
+      --jellyC: rgba(255,255,255,.10);
+      --glow: rgba(180, 230, 255,.22);
+    }
+
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display","SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 70% 10%, rgba(160,220,255,.18), transparent 55%),
+        radial-gradient(900px 700px at 20% 90%, rgba(120,180,255,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    .safe{
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 12px;
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+    .title h1{
+      font-size: 18px;
+      margin:0;
+      letter-spacing:.3px;
+      font-weight: 700;
+    }
+    .subtitle{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72vw;
+    }
+
+    .pillRow{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0,0,0,.16);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      user-select:none;
+    }
+    .pill strong{ color: var(--text); font-weight:700; }
+
+    .grid{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .card{
+      width: min(520px, 100%);
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow:hidden;
+    }
+
+    .petWrap{
+      position:relative;
+      padding: 18px 16px 14px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 10px;
+    }
+
+    .petHeader{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+
+    .nameBox{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-width:0;
+    }
+    .petName{
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size: 16px;
+      margin:0;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 42vw;
+    }
+    .editBtn{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      user-select:none;
+    }
+
+    .petMeta{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      align-items:flex-end;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+      text-align:right;
+    }
+    .petMeta .stage{ color: var(--text); font-weight:700; }
+    .petMeta .small{ color: var(--muted2); }
+
+    .slimeArea{
+      width: 240px;
+      height: 240px;
+      position:relative;
+      display:grid;
+      place-items:center;
+      margin-top: 4px;
+    }
+
+    .slimeSvg{
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 20px 45px rgba(0,0,0,.35));
+      transform-origin: 50% 60%;
+      animation: breathe 3.6s ease-in-out infinite;
+    }
+
+    @keyframes breathe{
+      0% { transform: scale(1) rotate(-.6deg); }
+      50% { transform: scale(1.045) rotate(.8deg); }
+      100% { transform: scale(1) rotate(-.6deg); }
+    }
+
+    .moodHint{
+      font-size: 12px;
+      color: var(--muted);
+      text-align:center;
+      line-height:1.35;
+      padding: 0 10px;
+    }
+
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,.10);
+      width: 100%;
+      margin: 6px 0 2px;
+    }
+
+    .btnRow{
+      width: min(520px, 100%);
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .btn{
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      padding: 14px 14px;
+      color: var(--text);
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      text-align:left;
+      user-select:none;
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+      min-height: 66px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .btn .label{
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size: 15px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .btn .desc{
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.2;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn[disabled]{
+      opacity:.55;
+      filter:saturate(.7);
+    }
+
+    .chipRow{
+      width: min(520px, 100%);
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .chip.active{
+      color: var(--text);
+      border-color: rgba(255,255,255,.18);
+      background: rgba(255,255,255,.10);
+    }
+
+    .footer{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:12px;
+      color: var(--muted2);
+      font-size: 11px;
+      padding-top: 2px;
+      user-select:none;
+    }
+
+    /* Focus overlay */
+    .focus{
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(900px 650px at 50% 20%, rgba(180,230,255,.14), transparent 55%),
+        linear-gradient(180deg, rgba(9,12,18,.94), rgba(7,10,15,.96));
+      display:none;
+      flex-direction:column;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);
+      gap: 14px;
+      z-index: 50;
+    }
+    .focus.show{ display:flex; }
+
+    .focusTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 10px;
+    }
+    .focusTitle{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+    .focusTitle .task{
+      font-weight:900;
+      font-size: 16px;
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 70vw;
+    }
+    .focusTitle .sub{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .exitHint{
+      font-size:12px;
+      color: var(--muted2);
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      padding: 10px 12px;
+      border-radius: 999px;
+      user-select:none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      white-space:nowrap;
+    }
+
+    .ringWrap{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .ring{
+      width: 260px;
+      height: 260px;
+      border-radius: 999px;
+      position:relative;
+      display:grid;
+      place-items:center;
+      box-shadow: 0 22px 55px rgba(0,0,0,.45);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      overflow:hidden;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .ring svg{
+      position:absolute;
+      inset: 0;
+      width:100%;
+      height:100%;
+      transform: rotate(-90deg);
+    }
+
+    .timeText{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 6px;
+      text-align:center;
+      padding: 0 10px;
+      z-index: 1;
+    }
+    .timeText .big{
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      font-size: 34px;
+      letter-spacing:.4px;
+    }
+    .timeText .small{
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.25;
+    }
+
+    .focusPet{
+      width: 220px;
+      height: 220px;
+      margin-top: -30px;
+      opacity:.95;
+    }
+
+    .focusBtns{
+      width: min(520px, 100%);
+      display:flex;
+      gap: 10px;
+    }
+    .focusBtn{
+      flex:1;
+      padding: 14px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+      font-weight: 850;
+      user-select:none;
+      text-align:center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    }
+    .focusBtn.secondary{
+      color: var(--muted);
+      font-weight: 800;
+      background: rgba(255,255,255,.05);
+    }
+    .focusBtn:active{ transform: translateY(1px); }
+
+    .goalRow{
+      width: min(520px, 100%);
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 4px;
+    }
+
+    .toast{
+      position:fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom) + 18px);
+      transform: translateX(-50%);
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.16);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 60;
+      max-width: 92vw;
+      text-align:center;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    /* tiny sheet */
+    .sheet{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:flex-end;
+      background: rgba(0,0,0,.35);
+      z-index: 70;
+    }
+    .sheet.show{ display:flex; }
+    .sheetCard{
+      width:100%;
+      background: rgba(18,24,34,.92);
+      border-top: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 16px calc(env(safe-area-inset-bottom) + 16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 -18px 60px rgba(0,0,0,.55);
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .sheetTitle{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 12px;
+    }
+    .sheetTitle .left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .sheetTitle .left .h{
+      font-weight:900;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .sheetTitle .left .p{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .closeX{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display:grid;
+      place-items:center;
+      user-select:none;
+    }
+
+    .row{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .miniBtn{
+      flex:1;
+      min-width: 130px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      font-weight: 850;
+      user-select:none;
+      text-align:center;
+    }
+    .miniBtn.secondary{
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-weight:800;
+    }
+
+    .tiny{
+      color: var(--muted2);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    input[type="text"]{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      outline:none;
+      font-size: 14px;
+    }
+
+    .linkBtn{
+      border:none;
+      background:transparent;
+      color: rgba(180,230,255,.85);
+      font-size: 12px;
+      padding: 8px 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      user-select:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="safe" id="main">
+    <div class="topbar">
+      <div class="title">
+        <h1>啵啵的果冻日程</h1>
+        <div class="subtitle" id="subtitle">点下面按钮开始。计时会锁屏专注，回头再给啵啵喂饱。</div>
+      </div>
+      <div class="pillRow">
+        <div class="pill" id="pillStage"><strong>形态</strong> <span id="stageText">—</span></div>
+        <div class="pill" id="pillGame"><strong>游戏</strong> <span id="gameCapText">—</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="petWrap">
+          <div class="petHeader">
+            <div class="nameBox">
+              <div>
+                <p class="petName" id="petName">啵啵</p>
+                <div class="moodHint" id="petMoodLine">透明果冻史莱姆，今天看起来还行。</div>
+              </div>
+            </div>
+
+            <div class="petMeta">
+              <div class="stage" id="metaStage">—</div>
+              <div class="small" id="metaStats">成长 0 · 心情 0 · 护盾 0</div>
+            </div>
+          </div>
+
+          <div class="slimeArea">
+            <svg class="slimeSvg" viewBox="0 0 240 240" aria-hidden="true">
+              <defs>
+                <radialGradient id="jellyGrad" cx="40%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,.52)"/>
+                  <stop offset="35%" stop-color="rgba(190,235,255,.26)"/>
+                  <stop offset="70%" stop-color="rgba(255,255,255,.12)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,.06)"/>
+                </radialGradient>
+
+                <radialGradient id="shineGrad" cx="35%" cy="25%" r="55%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,.70)"/>
+                  <stop offset="45%" stop-color="rgba(255,255,255,.10)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                </radialGradient>
+
+                <filter id="soft">
+                  <feGaussianBlur stdDeviation="1.2" result="blur"/>
+                  <feColorMatrix in="blur" type="matrix"
+                    values="1 0 0 0 0
+                            0 1 0 0 0
+                            0 0 1 0 0
+                            0 0 0 1 0" />
+                </filter>
+
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="3.2" result="g"/>
+                  <feColorMatrix type="matrix" values="
+                    1 0 0 0 0
+                    0 1 0 0 0
+                    0 0 1 0 0
+                    0 0 0 .65 0"/>
+                  <feMerge>
+                    <feMergeNode in="g"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- outer blob -->
+              <path id="blob"
+                d="M120,30
+                   C165,30 195,60 202,98
+                   C210,140 195,190 156,204
+                   C132,213 108,214 84,204
+                   C45,190 30,142 38,100
+                   C45,62 75,30 120,30 Z"
+                fill="url(#jellyGrad)"
+                stroke="rgba(255,255,255,.14)"
+                stroke-width="2"
+                filter="url(#glow)"
+              />
+              <!-- inner shine -->
+              <ellipse cx="92" cy="78" rx="58" ry="50" fill="url(#shineGrad)" opacity=".85" filter="url(#soft)"/>
+              <!-- bubbles (will be toggled by evolution) -->
+              <g id="bubbles" opacity="0">
+                <circle cx="86" cy="130" r="7" fill="rgba(255,255,255,.18)"/>
+                <circle cx="146" cy="120" r="5" fill="rgba(255,255,255,.16)"/>
+                <circle cx="128" cy="160" r="9" fill="rgba(255,255,255,.14)"/>
+              </g>
+              <!-- crown芽 -->
+              <path id="crownBud" d="M105 45 C112 32, 128 32, 135 45 C130 46, 110 46, 105 45 Z"
+                fill="rgba(255,255,255,.18)" opacity="0" filter="url(#soft)"/>
+              <!-- core -->
+              <circle id="core" cx="128" cy="146" r="14" fill="rgba(180,230,255,.18)" opacity="0" filter="url(#glow)"/>
+              <circle id="core2" cx="128" cy="146" r="8" fill="rgba(255,255,255,.16)" opacity="0" filter="url(#soft)"/>
+            </svg>
+          </div>
+
+          <div class="divider"></div>
+          <div class="moodHint" id="hintLine">
+            规则很简单：备课/运动/画画让它进化；游戏让它更开心（每天 60 分钟有效）。
+          </div>
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn" id="btnPrep">
+          <div class="label"><span>备课</span><span style="color:rgba(255,255,255,.55);font-weight:800;">主粮</span></div>
+          <div class="desc">成长最多，形态推进最快。</div>
+        </button>
+
+        <button class="btn" id="btnWorkout">
+          <div class="label"><span>运动</span><span style="color:rgba(255,255,255,.55);font-weight:800;">护盾</span></div>
+          <div class="desc">更耐打断，状态更稳。</div>
+        </button>
+
+        <button class="btn" id="btnDraw">
+          <div class="label"><span>画画</span><span style="color:rgba(255,255,255,.55);font-weight:800;">灵感</span></div>
+          <div class="desc">加快乐，也会推进成长。</div>
+        </button>
+
+        <button class="btn" id="btnGame">
+          <div class="label"><span>打游戏</span><span style="color:rgba(255,255,255,.55);font-weight:800;">恢复</span></div>
+          <div class="desc">每天 60 分钟有效喂养，其余只计时不加成。</div>
+        </button>
+      </div>
+
+      <div class="chipRow">
+        <div class="chip active" data-goal="25" id="chip25">目标 25m</div>
+        <div class="chip" data-goal="50" id="chip50">目标 50m</div>
+        <div class="chip" data-goal="0" id="chipInf">自由计时</div>
+        <div class="chip" id="chipSettings">设置</div>
+      </div>
+
+      <div class="footer">
+        <span>少于 3 分钟不算喂养</span>
+        <span>·</span>
+        <span>长按“退出”1秒才会退出专注锁</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focus overlay -->
+  <div class="focus" id="focus">
+    <div class="focusTop">
+      <div class="focusTitle">
+        <div class="task" id="focusTask">—</div>
+        <div class="sub" id="focusSub">只剩你和这一件事。做完再说。</div>
+      </div>
+      <div class="exitHint" id="exitHold">长按退出</div>
+    </div>
+
+    <div class="ringWrap">
+      <div class="ring">
+        <svg viewBox="0 0 260 260">
+          <circle cx="130" cy="130" r="112" stroke="rgba(255,255,255,.10)" stroke-width="10" fill="none"></circle>
+          <circle id="prog"
+                  cx="130" cy="130" r="112"
+                  stroke="rgba(190,235,255,.65)" stroke-width="10" fill="none"
+                  stroke-linecap="round"
+                  stroke-dasharray="0 999"
+                  ></circle>
+        </svg>
+
+        <div class="timeText">
+          <div class="big" id="timeBig">00:00</div>
+          <div class="small" id="timeSmall">进行中</div>
+        </div>
+      </div>
+
+      <svg class="slimeSvg focusPet" viewBox="0 0 240 240" aria-hidden="true">
+        <use href="#blob"></use>
+      </svg>
+
+      <div class="goalRow">
+        <div class="chip active" data-fgoal="25" id="fchip25">25m</div>
+        <div class="chip" data-fgoal="50" id="fchip50">50m</div>
+        <div class="chip" data-fgoal="0" id="fchipInf">∞</div>
+      </div>
+    </div>
+
+    <div class="focusBtns">
+      <div class="focusBtn secondary" id="btnPause">暂停</div>
+      <div class="focusBtn" id="btnFinish">完成</div>
+    </div>
+  </div>
+
+  <!-- Settings / sheets -->
+  <div class="sheet" id="sheet">
+    <div class="sheetCard">
+      <div class="sheetTitle">
+        <div class="left">
+          <div class="h">设置</div>
+          <div class="p">改名字 / 备份 / 重置</div>
+        </div>
+        <div class="closeX" id="closeSheet">✕</div>
+      </div>
+
+      <div>
+        <div class="tiny">史莱姆名字</div>
+        <input type="text" id="nameInput" placeholder="比如：啵啵" maxlength="12" />
+      </div>
+
+      <div class="row">
+        <div class="miniBtn" id="saveName">保存名字</div>
+        <div class="miniBtn secondary" id="exportBtn">导出存档</div>
+      </div>
+      <div class="row">
+        <div class="miniBtn secondary" id="importBtn">导入存档</div>
+        <div class="miniBtn secondary" id="resetBtn">清空重来</div>
+      </div>
+
+      <div class="tiny" id="iosTip">
+        iOS 提示：Safari 打开后“添加到主屏幕”，就像App一样。后台/锁屏计时可能不完全准，但我会用真实时间差自动校正。
+      </div>
+
+      <button class="linkBtn" id="aboutLink">查看规则细节</button>
+      <div class="tiny" id="aboutText" style="display:none;">
+        成长来源：备课最多、运动中等、画画略低、游戏很少（且每天有效上限 60 分钟）。
+        少于 3 分钟不计入喂养。每天数据按本地日期重置游戏有效时长。
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">—</div>
+
+  <script>
+    // ---------- Storage ----------
+    const KEY = "bobo_slime_v1";
+    const todayKey = () => new Date().toISOString().slice(0,10); // local-ish but ok; iOS stable enough
+    const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+
+    const DEFAULT = {
+      name: "啵啵",
+      totalGrowth: 0,   // points
+      mood: 0,          // 0..100
+      shield: 0,        // 0..100
+      lastDay: "",
+      day: {
+        date: "",
+        gameRewardMins: 0, // minutes that still grant rewards
+        sessions: 0
+      },
+      goalMinutes: 25,
+      // active session
+      session: null
+    };
+
+    function load(){
+      try{
+        const raw = localStorage.getItem(KEY);
+        if(!raw) return structuredClone(DEFAULT);
+        const obj = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT), ...obj };
+      }catch(e){
+        return structuredClone(DEFAULT);
+      }
+    }
+    function save(){
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    let state = load();
+
+    function ensureDay(){
+      const d = todayKey();
+      if(state.day.date !== d){
+        state.day = { date: d, gameRewardMins: 0, sessions: 0 };
+      }
+      state.lastDay = d;
+      save();
+    }
+    ensureDay();
+
+    // ---------- Evolution ----------
+    const STAGES = [
+      { name:"① 果冻点点", need:0,    bubbles:0, bud:0, core:0, vibe:"刚醒来，软软的。" },
+      { name:"② 水滴果冻", need:120,  bubbles:0, bud:0, core:0, vibe:"透明度更高了，轻轻晃。" },
+      { name:"③ 泡泡史莱姆", need:300, bubbles:1, bud:0, core:0, vibe:"体内开始有小泡泡漂。" },
+      { name:"④ 果冻冠芽", need:540, bubbles:1, bud:1, core:0, vibe:"头顶冒出一点点‘冠’。" },
+      { name:"⑤ 玻璃晶核", need:840, bubbles:1, bud:1, core:1, vibe:"中心有了淡淡的晶核。" },
+      { name:"⑥ 果冻王",   need:1200, bubbles:1, bud:1, core:1, vibe:"稳了。亮了。更乖了。" },
+    ];
+    function stageIndexByGrowth(g){
+      let idx = 0;
+      for(let i=0;i<STAGES.length;i++){
+        if(g >= STAGES[i].need) idx = i;
+      }
+      return idx;
+    }
+
+    // ---------- UI refs ----------
+    const $ = (id)=>document.getElementById(id);
+
+    const petNameEl = $("petName");
+    const petMoodLine = $("petMoodLine");
+    const metaStage = $("metaStage");
+    const metaStats = $("metaStats");
+    const stageText = $("stageText");
+    const gameCapText = $("gameCapText");
+    const subtitle = $("subtitle");
+
+    const bubbles = $("bubbles");
+    const crownBud = $("crownBud");
+    const core = $("core");
+    const core2 = $("core2");
+
+    const btnPrep = $("btnPrep");
+    const btnWorkout = $("btnWorkout");
+    const btnDraw = $("btnDraw");
+    const btnGame = $("btnGame");
+
+    const chip25 = $("chip25");
+    const chip50 = $("chip50");
+    const chipInf = $("chipInf");
+    const chipSettings = $("chipSettings");
+
+    const focus = $("focus");
+    const focusTask = $("focusTask");
+    const timeBig = $("timeBig");
+    const timeSmall = $("timeSmall");
+    const prog = $("prog");
+    const btnPause = $("btnPause");
+    const btnFinish = $("btnFinish");
+    const exitHold = $("exitHold");
+
+    const fchip25 = $("fchip25");
+    const fchip50 = $("fchip50");
+    const fchipInf = $("fchipInf");
+
+    const sheet = $("sheet");
+    const closeSheet = $("closeSheet");
+    const nameInput = $("nameInput");
+    const saveNameBtn = $("saveName");
+    const exportBtn = $("exportBtn");
+    const importBtn = $("importBtn");
+    const resetBtn = $("resetBtn");
+    const aboutLink = $("aboutLink");
+    const aboutText = $("aboutText");
+
+    const toast = $("toast");
+
+    // ---------- Toast ----------
+    let toastTimer = null;
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>toast.classList.remove("show"), 1800);
+    }
+
+    // ---------- Goals ----------
+    function setGoal(mins){
+      state.goalMinutes = mins;
+      save();
+      [chip25, chip50, chipInf].forEach(c=>c.classList.remove("active"));
+      if(mins===25) chip25.classList.add("active");
+      else if(mins===50) chip50.classList.add("active");
+      else chipInf.classList.add("active");
+
+      [fchip25, fchip50, fchipInf].forEach(c=>c.classList.remove("active"));
+      if(mins===25) fchip25.classList.add("active");
+      else if(mins===50) fchip50.classList.add("active");
+      else fchipInf.classList.add("active");
+    }
+
+    chip25.onclick = ()=>{ setGoal(25); showToast("目标：25 分钟"); };
+    chip50.onclick = ()=>{ setGoal(50); showToast("目标：50 分钟"); };
+    chipInf.onclick = ()=>{ setGoal(0); showToast("自由计时"); };
+    fchip25.onclick = ()=>{ setGoal(25); };
+    fchip50.onclick = ()=>{ setGoal(50); };
+    fchipInf.onclick = ()=>{ setGoal(0); };
+
+    // ---------- Reward rules ----------
+    const MIN_CREDIT_MIN = 3;
+
+    // per-minute points (growth)
+    const RATE = {
+      prep:    1.00,  // best
+      workout: 0.85,
+      draw:    0.72,
+      game:    0.18   // small, plus daily cap
+    };
+
+    function gameRewardRemaining(){
+      const cap = 60;
+      return Math.max(0, cap - state.day.gameRewardMins);
+    }
+
+    function applySessionReward(task, minutes, wasRewardedMinutes){
+      // growth points
+      const growthAdd = (task==="game" ? wasRewardedMinutes : minutes) * RATE[task];
+
+      // mood/shield changes
+      let moodAdd = 0, shieldAdd = 0;
+      if(task==="prep"){
+        moodAdd = Math.round(minutes * 0.18);
+        shieldAdd = Math.round(minutes * 0.10);
+      }else if(task==="workout"){
+        moodAdd = Math.round(minutes * 0.22);
+        shieldAdd = Math.round(minutes * 0.55);
+      }else if(task==="draw"){
+        moodAdd = Math.round(minutes * 0.45);
+        shieldAdd = Math.round(minutes * 0.12);
+      }else if(task==="game"){
+        moodAdd = Math.round(wasRewardedMinutes * 0.65);
+        shieldAdd = Math.round(wasRewardedMinutes * 0.08);
+      }
+
+      state.totalGrowth = Math.round((state.totalGrowth + growthAdd) * 100) / 100;
+      state.mood = clamp(state.mood + moodAdd, 0, 100);
+      state.shield = clamp(state.shield + shieldAdd, 0, 100);
+      save();
+
+      return { growthAdd, moodAdd, shieldAdd };
+    }
+
+    // ---------- Render ----------
+    function render(){
+      ensureDay();
+
+      petNameEl.textContent = state.name || "啵啵";
+      nameInput.value = state.name || "啵啵";
+
+      const idx = stageIndexByGrowth(state.totalGrowth);
+      const s = STAGES[idx];
+
+      stageText.textContent = s.name;
+      metaStage.textContent = s.name;
+      metaStats.textContent = `成长 ${Math.floor(state.totalGrowth)} · 心情 ${Math.floor(state.mood)} · 护盾 ${Math.floor(state.shield)}`;
+
+      // visual toggles by stage
+      bubbles.style.opacity = s.bubbles ? "1" : "0";
+      crownBud.style.opacity = s.bud ? ".85" : "0";
+      core.style.opacity = s.core ? ".9" : "0";
+      core2.style.opacity = s.core ? ".85" : "0";
+
+      const remain = gameRewardRemaining();
+      gameCapText.textContent = `${remain}m 有效`;
+
+      // mood line
+      let moodWord = "还行";
+      if(state.mood >= 80) moodWord = "很开心";
+      else if(state.mood >= 55) moodWord = "挺舒服";
+      else if(state.mood >= 35) moodWord = "有点闷";
+      else moodWord = "有点饿";
+
+      petMoodLine.textContent = `${s.vibe} 今天心情：${moodWord}。`;
+
+      // game button hint / disabled when no reward left? we still allow, but show subtle warning.
+      if(remain <= 0){
+        btnGame.querySelector(".desc").textContent = "今天有效喂养已用完（仍可计时，但不加成）。";
+      }else{
+        btnGame.querySelector(".desc").textContent = `每天 60 分钟有效喂养，还剩 ${remain} 分钟。`;
+      }
+
+      // subtitle quick status
+      subtitle.textContent = state.session
+        ? `你有一段正在进行的「${taskLabel(state.session.task)}」计时。点进去继续。`
+        : "点下面按钮开始。计时会锁屏专注，回头再给啵啵喂饱。";
+
+      // keep goal chips
+      setGoal(state.goalMinutes || 25);
+    }
+
+    function taskLabel(task){
+      return task==="prep" ? "备课"
+        : task==="workout" ? "运动"
+        : task==="draw" ? "画画"
+        : "打游戏";
+    }
+
+    // ---------- Session / Timer ----------
+    let tickTimer = null;
+
+    function startSession(task){
+      ensureDay();
+
+      // resume if already running
+      if(state.session && state.session.running){
+        openFocus();
+        showToast("先把正在进行的那段做完 😼");
+        return;
+      }
+
+      // create new session
+      state.session = {
+        task,
+        startAt: Date.now(),
+        pausedAt: null,
+        pausedTotal: 0,
+        running: true,
+        goalMin: state.goalMinutes || 25,
+        breaks: 0,
+        lastNotify: 0
+      };
+      state.day.sessions += 1;
+      save();
+
+      openFocus();
+      vibeTap();
+      showToast(`${taskLabel(task)}开始`);
+    }
+
+    function elapsedMs(){
+      if(!state.session) return 0;
+      const s = state.session;
+      const now = Date.now();
+      const base = (s.running ? now : s.pausedAt) - s.startAt;
+      return Math.max(0, base - (s.pausedTotal || 0));
+    }
+
+    function fmt(ms){
+      const totalSec = Math.floor(ms/1000);
+      const m = Math.floor(totalSec/60);
+      const s = totalSec%60;
+      return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    }
+
+    function ringUpdate(ms){
+      const goal = state.session?.goalMin ?? 25;
+      const r = 112;
+      const C = 2 * Math.PI * r;
+
+      if(!goal || goal===0){
+        prog.setAttribute("stroke-dasharray", `${C} ${C}`);
+        prog.setAttribute("stroke-dashoffset", `${C*0.15}`);
+        timeSmall.textContent = state.session.running ? "自由计时" : "已暂停";
+        return;
+      }
+
+      const goalMs = goal*60*1000;
+      const p = clamp(ms/goalMs, 0, 1);
+      const dash = C * p;
+      prog.setAttribute("stroke-dasharray", `${dash} ${C - dash}`);
+      prog.setAttribute("stroke-dashoffset", "0");
+      const left = Math.max(0, goalMs - ms);
+      timeSmall.textContent = state.session.running
+        ? `目标 ${goal}m · 剩余 ${fmt(left)}`
+        : "已暂停";
+    }
+
+    function maybeNotify(ms){
+      const s = state.session;
+      if(!s || !s.running) return;
+
+      const goal = s.goalMin;
+      if(!goal || goal===0) return;
+
+      const goalMs = goal*60*1000;
+      if(ms >= goalMs && s.lastNotify === 0){
+        s.lastNotify = Date.now();
+        save();
+        vibeLong();
+        showToast("到点了。要不要收尾？");
+      }
+    }
+
+    function tick(){
+      if(!state.session) return;
+      const ms = elapsedMs();
+      timeBig.textContent = fmt(ms);
+      ringUpdate(ms);
+      maybeNotify(ms);
+    }
+
+    function openFocus(){
+      if(!state.session) return;
+      focus.classList.add("show");
+      focusTask.textContent = taskLabel(state.session.task);
+      setGoal(state.session.goalMin ?? state.goalMinutes ?? 25);
+      // sync focus chips with session goal
+      tick();
+      clearInterval(tickTimer);
+      tickTimer = setInterval(tick, 250);
+    }
+
+    function closeFocus(){
+      focus.classList.remove("show");
+      clearInterval(tickTimer);
+      tickTimer = null;
+      render();
+    }
+
+    function pauseToggle(){
+      if(!state.session) return;
+      const s = state.session;
+
+      if(s.running){
+        s.running = false;
+        s.pausedAt = Date.now();
+        save();
+        btnPause.textContent = "继续";
+        showToast("暂停。别跑远。");
+      }else{
+        // add paused time
+        const now = Date.now();
+        s.pausedTotal += (now - s.pausedAt);
+        s.pausedAt = null;
+        s.running = true;
+        save();
+        btnPause.textContent = "暂停";
+        showToast("继续。");
+      }
+      tick();
+    }
+
+    function finishSession(){
+      if(!state.session) return;
+      const s = state.session;
+
+      // compute minutes
+      const ms = elapsedMs();
+      const minutes = Math.floor(ms/60000);
+
+      // clear session first (focus lock off)
+      state.session = null;
+      save();
+      closeFocus();
+
+      if(minutes < MIN_CREDIT_MIN){
+        showToast(`只有 ${minutes} 分钟，不算喂养（但我看见你动了）。`);
+        return;
+      }
+
+      // game cap handling
+      let rewarded = minutes;
+      if(s.task === "game"){
+        const remain = gameRewardRemaining();
+        rewarded = Math.min(minutes, remain);
+        state.day.gameRewardMins += rewarded;
+      }
+      save();
+
+      const beforeStage = stageIndexByGrowth(state.totalGrowth);
+      const rwd = applySessionReward(s.task, minutes, rewarded);
+      const afterStage = stageIndexByGrowth(state.totalGrowth);
+
+      let msg = `${taskLabel(s.task)} ${minutes}m：成长 +${Math.floor(rwd.growthAdd)}，心情 +${rwd.moodAdd}，护盾 +${rwd.shieldAdd}`;
+      if(s.task === "game" && rewarded < minutes){
+        msg += `（其中 ${minutes-rewarded}m 超出上限不加成）`;
+      }
+
+      if(afterStage > beforeStage){
+        msg = `啵啵进化了！${STAGES[afterStage].name} ✨`;
+      }
+
+      showToast(msg);
+      vibeLong();
+      render();
+    }
+
+    // ---------- Focus exit hold (1s) ----------
+    let holdTimer = null;
+    function holdStart(){
+      exitHold.textContent = "松手取消";
+      holdTimer = setTimeout(()=>{
+        holdTimer = null;
+        // do not end session, just leave focus view
+        closeFocus();
+        showToast("已退出专注界面（计时仍在继续）。");
+        exitHold.textContent = "长按退出";
+      }, 1000);
+    }
+    function holdCancel(){
+      exitHold.textContent = "长按退出";
+      if(holdTimer){
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+    }
+
+    exitHold.addEventListener("touchstart", (e)=>{ e.preventDefault(); holdStart(); }, {passive:false});
+    exitHold.addEventListener("touchend", (e)=>{ e.preventDefault(); holdCancel(); }, {passive:false});
+    exitHold.addEventListener("mousedown", (e)=>{ e.preventDefault(); holdStart(); });
+    exitHold.addEventListener("mouseup", (e)=>{ e.preventDefault(); holdCancel(); });
+    exitHold.addEventListener("mouseleave", holdCancel);
+
+    // ---------- Buttons ----------
+    btnPrep.onclick = ()=> startSession("prep");
+    btnWorkout.onclick = ()=> startSession("workout");
+    btnDraw.onclick = ()=> startSession("draw");
+    btnGame.onclick = ()=> startSession("game");
+
+    btnPause.onclick = ()=> pauseToggle();
+    btnFinish.onclick = ()=> finishSession();
+
+    // tap main card to resume session
+    $("pillStage").onclick = ()=>{
+      if(state.session){ openFocus(); showToast("继续。"); }
+      else showToast("今天还没开动呢。");
+    };
+
+    // ---------- Settings sheet ----------
+    function openSheet(){
+      sheet.classList.add("show");
+      nameInput.value = state.name || "啵啵";
+    }
+    function closeSheetFn(){
+      sheet.classList.remove("show");
+      aboutText.style.display = "none";
+    }
+
+    chipSettings.onclick = openSheet;
+    closeSheet.onclick = closeSheetFn;
+    sheet.addEventListener("click", (e)=>{
+      if(e.target === sheet) closeSheetFn();
+    });
+
+    saveNameBtn.onclick = ()=>{
+      const v = (nameInput.value || "").trim();
+      state.name = v ? v : "啵啵";
+      save();
+      render();
+      showToast("名字保存了。");
+      vibeTap();
+    };
+
+    exportBtn.onclick = ()=>{
+      try{
+        const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `bobo_backup_${todayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 500);
+        showToast("已导出存档。");
+      }catch(e){
+        showToast("导出失败。");
+      }
+    };
+
+    importBtn.onclick = async ()=>{
+      try{
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = "application/json";
+        inp.onchange = async ()=>{
+          const f = inp.files?.[0];
+          if(!f) return;
+          const txt = await f.text();
+          const obj = JSON.parse(txt);
+          // minimal validation
+          state = { ...structuredClone(DEFAULT), ...obj };
+          ensureDay();
+          save();
+          render();
+          showToast("已导入存档。");
+        };
+        inp.click();
+      }catch(e){
+        showToast("导入失败。");
+      }
+    };
+
+    resetBtn.onclick = ()=>{
+      if(confirm("确定清空所有进度吗？")){
+        state = structuredClone(DEFAULT);
+        ensureDay();
+        save();
+        render();
+        closeSheetFn();
+        showToast("清空了。重新养一只。");
+      }
+    };
+
+    aboutLink.onclick = ()=>{
+      aboutText.style.display = (aboutText.style.display === "none") ? "block" : "none";
+    };
+
+    // ---------- Vibration (best effort) ----------
+    function vibeTap(){
+      try{ navigator.vibrate?.(10); }catch(e){}
+    }
+    function vibeLong(){
+      try{ navigator.vibrate?.([20,40,20]); }catch(e){}
+    }
+
+    // ---------- Resume session on load ----------
+    function resumeIfAny(){
+      if(state.session){
+        // if session exists, keep goal in session
+        btnPause.textContent = state.session.running ? "暂停" : "继续";
+        openFocus();
+        showToast("回来了。继续这一段。");
+      }
+    }
+
+    // Sync goal change into active session too
+    const oldSetGoal = setGoal;
+    setGoal = function(mins){
+      // update chips
+      state.goalMinutes = mins;
+      if(state.session){
+        state.session.goalMin = mins;
+      }
+      save();
+      // UI
+      [chip25, chip50, chipInf].forEach(c=>c.classList.remove("active"));
+      if(mins===25) chip25.classList.add("active");
+      else if(mins===50) chip50.classList.add("active");
+      else chipInf.classList.add("active");
+
+      [fchip25, fchip50, fchipInf].forEach(c=>c.classList.remove("active"));
+      if(mins===25) fchip25.classList.add("active");
+      else if(mins===50) fchip50.classList.add("active");
+      else fchipInf.classList.add("active");
+
+      tick();
+    }
+
+    // initial
+    setGoal(state.goalMinutes || 25);
+    render();
+    resumeIfAny();
+
+    // keep day fresh
+    setInterval(()=>{ ensureDay(); render(); }, 60000);
+  </script>
+</body>
+</html>
